@@ -1,0 +1,7 @@
+{ "schema_version": 1, "title": "Đề mẫu Toán 12", "subject_id": 1, "duration_min": 15, "answers_public": false,
+  "questions": [
+    { "type": "single", "text": "$1+1$ bằng?", "options": [{"id":"a","text":"1"},{"id":"b","text":"2"}], "answer": "b" },
+    { "type": "true_false", "text": "Xét số 6", "scoring": {"mode":"tiered","table":[0.5,1]},
+      "items": [{"id":"a","text":"Là số chẵn","answer":true},{"id":"b","text":"Là số nguyên tố","answer":false}] },
+    { "type": "short", "text": "Một nửa bằng bao nhiêu?", "answers": ["0,5"], "tolerance": 0 }
+  ] }

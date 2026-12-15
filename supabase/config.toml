@@ -1,0 +1,6 @@
+[functions.register]
+verify_jwt = false
+[functions.reset-password]
+verify_jwt = false
+[functions.documents]
+verify_jwt = false
