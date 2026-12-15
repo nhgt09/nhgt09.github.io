@@ -4,9 +4,6 @@
 
 ## Bắt đầu nhanh
 
-1. Đọc [hướng dẫn cài đặt và triển khai](HUONG-DAN.md).
-2. Cấu hình URL và publishable key trong `docs/assets/js/core/config.js`.
-3. Chạy local từ thư mục gốc: `python -m http.server 5500 --directory docs`, sau đó mở <http://localhost:5500>.
 
 Không đưa Supabase secret/service role key, tệp sao lưu hoặc thông tin đăng nhập vào frontend hay Git.
 
