@@ -1,5 +1,5 @@
 import { sb } from '../../core/supabase.js';
-import { form, toast } from '../../core/ui.js';
+import { h, form, toast } from '../../core/ui.js';
 
 const ERRORS = {
   invalid_input: 'Thông tin chưa hợp lệ.', username_taken: 'Tên đăng nhập đã có người dùng.',
@@ -34,6 +34,7 @@ export const changePassword = (done) => form('Đổi mật khẩu', [password('M
 });
 
 export const profile = (user, done) => [
+  h('div', { className: 'page-heading' }, h('h1', {}, 'Hồ sơ cá nhân'), h('p', {}, 'Quản lý tên hiển thị và mật khẩu.')),
   form('Tên hiển thị', [['name', 'Tên hiển thị mới', 'text', { value: user.display_name, minLength: 2, maxLength: 40 }]],
     'Lưu tên', async (v) => {
       const { error } = await sb.from('profiles').update({ display_name: v.name.trim() }).eq('id', user.id);

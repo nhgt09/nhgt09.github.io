@@ -1,5 +1,6 @@
 import { sb } from '../../core/supabase.js';
 import { h, toast } from '../../core/ui.js';
+import { icon } from '../../core/icons.js';
 
 export const stored = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
@@ -12,17 +13,17 @@ async function rpc(name, args) {
   return data;
 }
 
-export async function openRoom(box, examId, user) {
+export async function openRoom(box, examId, user, title = 'Phòng thi') {
   const slot = `attempt:${examId}`;
   let at;
   const old = !user && stored.get(slot);
   if (old) at = await rpc('get_attempt', { p_attempt: old.id, p_token: old.token }).catch(() => null);
   if (at?.status !== 'in_progress') at = await rpc('start_attempt', { p_exam: examId });
   if (!user) stored.set(slot, { id: at.id, token: at.token });
-  run(box, examId, user, at);
+  run(box, examId, user, at, title);
 }
 
-function run(box, examId, user, at) {
+function run(box, examId, user, at, title) {
   const key = `draft:${at.id}`;
   const draft = stored.get(key) ?? { items: {}, dirty: [] };
   for (const a of at.answers) {
@@ -104,10 +105,11 @@ function run(box, examId, user, at) {
     }
     const mark = (field, label) => h('label', {}, h('input', { type: 'checkbox', checked: item(q.id)[field],
       onchange: (ev) => change(q.id, { [field]: ev.target.checked }) }), label);
-    body.replaceChildren(h('h2', {}, `Câu ${i + 1}/${at.questions.length}`), h('p', { className: 'text' }, q.text),
+    body.replaceChildren(h('div', { className: 'question-kicker' }, `${{ single: 'Chọn một đáp án', true_false: 'Đúng hoặc sai', short: 'Trả lời ngắn' }[q.type]}`),
+      h('h2', {}, `Câu ${i + 1}/${at.questions.length}`), h('p', { className: 'text' }, q.text),
       ...[input].flat(), mark('note', 'Đánh dấu ghi nhớ'), mark('later', 'Làm sau'),
-      h('p', {}, h('button', { type: 'button', disabled: i === 0, onclick: () => go(i - 1) }, 'Câu trước'), ' ',
-        h('button', { type: 'button', disabled: i === at.questions.length - 1, onclick: () => go(i + 1) }, 'Câu sau')));
+      h('p', { className: 'editor-tools' }, h('button', { type: 'button', disabled: i === 0, onclick: () => go(i - 1) }, icon('back'), 'Câu trước'),
+        h('button', { type: 'button', disabled: i === at.questions.length - 1, onclick: () => go(i + 1) }, 'Câu sau', icon('next'))));
     drawMap();
   }
 
@@ -152,12 +154,21 @@ function run(box, examId, user, at) {
     if (dirty.size && Date.now() - lastTry > 10000) sync();
   }, 500);
 
-  box.replaceChildren(h('div', { className: 'bar' }, clock, status,
-    h('button', { type: 'button', onclick: confirmSubmit }, 'Nộp bài')), map, body);
+  box.classList.remove('waiting-room');
+  box.classList.add('exam-room');
+  box.replaceChildren(h('div', { className: 'bar' },
+    h('button', { type: 'button', onclick: () => {
+      if (confirm('Rời phòng thi? Bài đang làm sẽ được giữ để tiếp tục.')) location.hash = `#/exam/${examId}`;
+    } }, icon('back'), 'Rời phòng'), h('strong', { className: 'room-title' }, title), clock, status,
+    h('button', { type: 'button', className: 'primary', onclick: confirmSubmit }, icon('submit'), 'Nộp bài')),
+    h('section', { className: 'question-nav' }, h('h2', {}, 'Danh sách câu hỏi'), map,
+      h('p', { className: 'map-legend' }, 'Nền xanh · Đã trả lời'),
+      h('p', { className: 'map-legend' }, 'Viền đỏ · Đánh dấu')), body);
   go(0);
 }
 
 function showResult(box, at, r) {
+  box.classList.remove('exam-room');
   const yesNo = (b) => (b === true ? 'Đúng' : b === false ? 'Sai' : 'bỏ trống');
   const explain = (q, k) => {
     const text = (id) => q.choices.find((c) => c.id === id)?.text ?? 'bỏ trống';
