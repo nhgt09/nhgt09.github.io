@@ -1,0 +1,7 @@
+
+.frontend-build/
+node_modules/
+supabase/.temp/
+.env
+.env.*
+!.env.example
